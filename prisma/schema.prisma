@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  scores Score[]
+}
+
+model Score {
+  id        Int      @id @default(autoincrement())
+  player    Player   @relation(fields: [playerId], references: [id])
+  playerId  Int
+  score     Int
+  createdAt DateTime @default(now())
+}

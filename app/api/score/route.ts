@@ -1,0 +1,26 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '../../../lib/prisma';
+
+export async function POST(request: NextRequest) {
+  const body = await request.json();
+  const { playerName, score } = body;
+
+  if (!playerName || typeof score !== 'number') {
+    return NextResponse.json({ error: 'Parámetros inválidos.' }, { status: 400 });
+  }
+
+  const player = await prisma.player.upsert({
+    where: { name: playerName },
+    update: {},
+    create: { name: playerName },
+  });
+
+  await prisma.score.create({
+    data: {
+      playerId: player.id,
+      score,
+    },
+  });
+
+  return NextResponse.json({ ok: true });
+}
